@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Limana Yanaştırma: Römorkör Görevi</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Inter', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #071928 0%, #0d2e47 50%, #0a2538 100%);
+      color: #f0f9ff;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Özel range slider stilleri */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].slider-west {
+      background: linear-gradient(90deg, #0e7490, #38bdf8);
+    }
+
+    input[type="range"].slider-east {
+      background: linear-gradient(90deg, #d97706, #fbbf24);
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid #0284c7;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"].slider-east::-webkit-slider-thumb {
+      border-color: #d97706;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid #0284c7;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+    }
+
+    /* Sürtünmesiz ortam toggle anahtarı */
+    .toggle-checkbox:checked + .toggle-label {
+      background-color: #06b6d4;
+    }
+    .toggle-checkbox:checked + .toggle-label .toggle-dot {
+      transform: translateX(24px);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+</head>
+<body class="p-3 sm:p-5 md:p-6">
+  <div class="max-w-7xl mx-auto space-y-4">
+    <!-- Başlık Alanı -->
+    <header class="bg-slate-900/70 backdrop-blur-md border border-cyan-500/30 rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2 text-cyan-300 text-xs sm:text-sm font-semibold tracking-wide uppercase mb-1">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
+          </svg>
+          6. Sınıf Fen Bilimleri • Kuvvetin Etkisinde Hareket
+        </div>
+        <h1 class="text-xl sm:text-2xl md:text-3xl font-extrabold text-white tracking-tight">
+          Limana Yanaştırma: <span class="text-cyan-400">Römorkör Görevi</span>
+        </h1>
+      </div>
+      <!-- Pusula Göstergesi -->
+      <div class="flex items-center gap-3 bg-slate-800/80 border border-cyan-400/25 rounded-xl px-4 py-2 self-start sm:self-auto">
+        <span class="text-sky-300 font-bold text-sm sm:text-base">Batı ←</span>
+        <div class="w-8 h-8 rounded-full border-2 border-cyan-400/60 flex items-center justify-center text-cyan-300 font-bold text-xs bg-slate-900/70">
+          N
+        </div>
+        <span class="text-amber-300 font-bold text-sm sm:text-base">→ Doğu</span>
+      </div>
+    </header>
+
+    <!-- Hızlı Görev Düğmeleri (MEB Ders Kitabı s. 56 uyumlu) -->
+    <section class="bg-slate-900/70 backdrop-blur-md border border-cyan-500/25 rounded-2xl p-3 sm:p-4 shadow-lg">
+      <div class="flex flex-col lg:flex-row lg:items-center gap-2.5">
+        <span class="text-xs sm:text-sm font-bold text-cyan-200 uppercase tracking-wider shrink-0 mr-1">
+          MEB Ders Kitabı (s. 56) Görevleri:
+        </span>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 w-full">
+          <button
+            type="button"
+            onclick="applyPreset(2, 0)"
+            class="px-3 py-2.5 rounded-xl bg-cyan-900/60 hover:bg-cyan-800/80 active:scale-[0.98] border border-cyan-400/35 text-xs sm:text-sm font-semibold text-white transition shadow cursor-pointer text-left sm:text-center"
+          >
+            1. Durum: Doğu 2 N (İki Yarım) | Batı 0 N
+          </button>
+          <button
+            type="button"
+            onclick="applyPreset(1, 1)"
+            class="px-3 py-2.5 rounded-xl bg-cyan-900/60 hover:bg-cyan-800/80 active:scale-[0.98] border border-cyan-400/35 text-xs sm:text-sm font-semibold text-white transition shadow cursor-pointer text-left sm:text-center"
+          >
+            2. Durum: Doğu 1 N (Yarım) | Batı 1 N (Yarım)
+          </button>
+          <button
+            type="button"
+            onclick="applyPreset(1, 2)"
+            class="px-3 py-2.5 rounded-xl bg-cyan-900/60 hover:bg-cyan-800/80 active:scale-[0.98] border border-cyan-400/35 text-xs sm:text-sm font-semibold text-white transition shadow cursor-pointer text-left sm:text-center"
+          >
+            3. Durum: Doğu 1 N (Yarım) | Batı 2 N (Tam)
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Görsel Sahne (Canvas) -->
+    <section class="relative bg-slate-900/80 border border-cyan-500/35 rounded-2xl overflow-hidden shadow-2xl h-[300px] sm:h-[340px] md:h-[380px]">
+      <canvas id="harborCanvas"></canvas>
+      <!-- Sol üst küçük durum etiketi -->
+      <div class="absolute top-3 left-3 bg-slate-950/70 backdrop-blur-sm border border-cyan-400/30 rounded-lg px-3 py-1.5 text-xs font-semibold text-cyan-100 pointer-events-none">
+        Ortam: <span id="envBadge" class="text-amber-300">Sürtünmeli (Normal Su)</span>
+      </div>
+      <!-- Sağ üst küçük hız etiketi -->
+      <div class="absolute top-3 right-3 bg-slate-950/70 backdrop-blur-sm border border-cyan-400/30 rounded-lg px-3 py-1.5 text-xs font-semibold text-cyan-100 pointer-events-none">
+        Hız: <span id="speedBadge" class="text-emerald-300 font-bold">0.0 m/s</span>
+      </div>
+    </section>
+
+    <!-- Canlı Veri Paneli -->
+    <section class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+      <div class="bg-slate-900/75 border border-sky-400/30 rounded-2xl p-3.5 text-center shadow">
+        <div class="text-xs font-medium text-sky-300 uppercase tracking-wide">Batı Kuvveti</div>
+        <div id="valWest" class="text-2xl font-extrabold text-white mt-1">0 N</div>
+      </div>
+      <div class="bg-slate-900/75 border border-amber-400/30 rounded-2xl p-3.5 text-center shadow">
+        <div class="text-xs font-medium text-amber-300 uppercase tracking-wide">Doğu Kuvveti</div>
+        <div id="valEast" class="text-2xl font-extrabold text-white mt-1">0 N</div>
+      </div>
+      <div class="bg-slate-900/75 border border-emerald-400/40 rounded-2xl p-3.5 text-center shadow">
+        <div class="text-xs font-medium text-emerald-300 uppercase tracking-wide">Bileşke Kuvvet (R)</div>
+        <div id="valNet" class="text-xl sm:text-2xl font-extrabold text-emerald-300 mt-1">0 N</div>
+        <div id="valNetDir" class="text-xs font-semibold text-slate-300 mt-0.5">Dengede</div>
+      </div>
+      <div class="bg-slate-900/75 border border-purple-400/30 rounded-2xl p-3.5 text-center shadow">
+        <div class="text-xs font-medium text-purple-300 uppercase tracking-wide">Hareket Durumu</div>
+        <div id="valBalance" class="text-sm sm:text-base font-bold text-white mt-1">Dengelenmiş</div>
+        <div id="valMotion" class="text-xs font-semibold text-purple-200 mt-0.5">Duruyor</div>
+      </div>
+      <div class="col-span-2 lg:col-span-1 bg-slate-900/75 border border-cyan-400/30 rounded-2xl p-3.5 text-center shadow">
+        <div class="text-xs font-medium text-cyan-300 uppercase tracking-wide">Anlık Hız</div>
+        <div id="valSpeed" class="text-2xl font-extrabold text-cyan-300 mt-1">0.0 m/s</div>
+      </div>
+    </section>
+
+    <!-- Kontrol Paneli -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <!-- Sol: Kuvvet Kaydırıcıları -->
+      <div class="lg:col-span-7 bg-slate-900/75 backdrop-blur-md border border-cyan-500/25 rounded-2xl p-4 sm:p-5 shadow-xl space-y-5">
+        <h2 class="text-sm sm:text-base font-bold text-cyan-200 uppercase tracking-wider">Kuvvet Kontrolleri</h2>
+
+        <!-- Batı Kaydırıcı -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label for="westSlider" class="text-sm sm:text-base font-semibold text-sky-300 flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full bg-sky-400 inline-block"></span>
+              Batı Römorkör Kuvveti (← Sol)
+            </label>
+            <span id="westLabel" class="bg-sky-950 border border-sky-400/40 text-sky-200 font-bold px-3 py-1 rounded-lg text-sm">0 N</span>
+          </div>
+          <input id="westSlider" type="range" min="0" max="8" step="1" value="0" class="slider-west" />
+          <div class="flex justify-between text-[11px] text-slate-400 px-1">
+            <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8 N</span>
+          </div>
+        </div>
+
+        <!-- Doğu Kaydırıcı -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label for="eastSlider" class="text-sm sm:text-base font-semibold text-amber-300 flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full bg-amber-400 inline-block"></span>
+              Doğu Römorkör Kuvveti (Sağ →)
+            </label>
+            <span id="eastLabel" class="bg-amber-950 border border-amber-400/40 text-amber-200 font-bold px-3 py-1 rounded-lg text-sm">0 N</span>
+          </div>
+          <input id="eastSlider" type="range" min="0" max="8" step="1" value="0" class="slider-east" />
+          <div class="flex justify-between text-[11px] text-slate-400 px-1">
+            <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8 N</span>
+          </div>
+        </div>
+
+        <!-- Ana Eylem Butonları -->
+        <div class="grid grid-cols-3 gap-2.5 pt-1">
+          <button
+            id="btnStart"
+            type="button"
+            class="py-3 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white font-bold text-sm sm:text-base shadow-lg transition cursor-pointer"
+          >
+            ▶ Başlat / Uygula
+          </button>
+          <button
+            id="btnStop"
+            type="button"
+            class="py-3 px-3 rounded-xl bg-amber-600 hover:bg-amber-500 active:scale-[0.98] text-white font-bold text-sm sm:text-base shadow-lg transition cursor-pointer"
+          >
+            ⏸ Durdur
+          </button>
+          <button
+            id="btnReset"
+            type="button"
+            class="py-3 px-3 rounded-xl bg-slate-700 hover:bg-slate-600 active:scale-[0.98] text-white font-bold text-sm sm:text-base shadow-lg transition cursor-pointer"
+          >
+            ↺ Sıfırla
+          </button>
+        </div>
+      </div>
+
+      <!-- Sağ: Derinleştirme Kontrolleri -->
+      <div class="lg:col-span-5 bg-slate-900/75 backdrop-blur-md border border-cyan-500/25 rounded-2xl p-4 sm:p-5 shadow-xl space-y-5">
+        <h2 class="text-sm sm:text-base font-bold text-cyan-200 uppercase tracking-wider">Derinleştirme ve Vektör Ayarları</h2>
+
+        <!-- Kütle Seçici -->
+        <div class="space-y-2">
+          <div class="text-sm font-semibold text-slate-200">Gemi Kütlesi (Konteyner Yükü)</div>
+          <div class="grid grid-cols-3 gap-2">
+            <button
+              type="button"
+              id="mass1"
+              onclick="setMass(1)"
+              class="mass-btn py-2.5 rounded-xl font-bold text-sm border transition cursor-pointer bg-cyan-600 border-cyan-300 text-white shadow"
+            >
+              1x (Hafif)
+            </button>
+            <button
+              type="button"
+              id="mass2"
+              onclick="setMass(2)"
+              class="mass-btn py-2.5 rounded-xl font-bold text-sm border transition cursor-pointer bg-slate-800 border-slate-600 text-slate-200 hover:bg-slate-700"
+            >
+              2x (Orta)
+            </button>
+            <button
+              type="button"
+              id="mass3"
+              onclick="setMass(3)"
+              class="mass-btn py-2.5 rounded-xl font-bold text-sm border transition cursor-pointer bg-slate-800 border-slate-600 text-slate-200 hover:bg-slate-700"
+            >
+              3x (Ağır)
+            </button>
+          </div>
+        </div>
+
+        <!-- Sürtünmesiz Ortam Toggle -->
+        <div class="flex items-center justify-between bg-slate-800/70 border border-slate-700 rounded-xl px-4 py-3">
+          <div>
+            <div class="text-sm font-semibold text-white">Sürtünmesiz Ortam</div>
+            <div class="text-xs text-slate-300">Kuvvetler eşitlenince sabit süratle gider.</div>
+          </div>
+          <div class="relative inline-block w-14 align-middle select-none shrink-0">
+            <input type="checkbox" id="frictionlessToggle" class="toggle-checkbox hidden" />
+            <label for="frictionlessToggle" class="toggle-label block overflow-hidden h-8 rounded-full bg-slate-600 cursor-pointer transition-colors duration-200 relative">
+              <span class="toggle-dot absolute left-1 top-1 bg-white w-6 h-6 rounded-full shadow transition-transform duration-200"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Dengeleyici Kuvvet Onay Kutusu -->
+        <label class="flex items-center gap-3 bg-slate-800/70 border border-slate-700 rounded-xl px-4 py-3 cursor-pointer hover:bg-slate-800 transition">
+          <input type="checkbox" id="showEquilibrant" class="w-5 h-5 accent-fuchsia-500 rounded cursor-pointer" />
+          <div>
+            <div class="text-sm font-semibold text-fuchsia-300">Dengeleyici Kuvveti Göster</div>
+            <div class="text-xs text-slate-300">Gemiyi dengeye getirecek oku ve değeri çizer.</div>
+          </div>
+        </label>
+      </div>
+    </section>
+
+    <!-- Alt Bilgi -->
+    <footer class="text-center text-xs text-slate-400 pt-1 pb-2">
+      Limana Yanaştırma: Römorkör Görevi • 1 yarım dolu şişe = 1 N, 1 tam dolu şişe = 2 N kuvveti temsil eder.
+    </footer>
+  </div>
+
+  <script>
+    // Simülasyon durum değişkenleri
+    const state = {
+      eastForce: 0,       // Doğu yönlü kuvvet (N)
+      westForce: 0,       // Batı yönlü kuvvet (N)
+      mass: 1,            // Kütle çarpanı (1, 2, 3)
+      frictionless: false,// Sürtünmesiz ortam açık/kapalı
+      showEquilibrant: false,
+      running: false,
+      shipX: 0,           // -1 ile +1 arası normalize konum (0 = merkez)
+      velocity: 0,        // m/s cinsinden işaretli hız (+ doğu, - batı)
+      wavePhase: 0
+    };
+
+    // DOM elemanları
+    const canvas = document.getElementById('harborCanvas');
+    const ctx = canvas.getContext('2d');
+    const eastSlider = document.getElementById('eastSlider');
+    const westSlider = document.getElementById('westSlider');
+    const eastLabel = document.getElementById('eastLabel');
+    const westLabel = document.getElementById('westLabel');
+    const valEast = document.getElementById('valEast');
+    const valWest = document.getElementById('valWest');
+    const valNet = document.getElementById('valNet');
+    const valNetDir = document.getElementById('valNetDir');
+    const valBalance = document.getElementById('valBalance');
+    const valMotion = document.getElementById('valMotion');
+    const valSpeed = document.getElementById('valSpeed');
+    const speedBadge = document.getElementById('speedBadge');
+    const envBadge = document.getElementById('envBadge');
+    const frictionlessToggle = document.getElementById('frictionlessToggle');
+    const showEquilibrantToggle = document.getElementById('showEquilibrant');
+
+    // Canvas boyutlandırma (Responsive)
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+
+    // Olay dinleyicileri
+    eastSlider.addEventListener('input', () => {
+      state.eastForce = Number(eastSlider.value);
+      updateHUD();
+    });
+
+    westSlider.addEventListener('input', () => {
+      state.westForce = Number(westSlider.value);
+      updateHUD();
+    });
+
+    frictionlessToggle.addEventListener('change', () => {
+      state.frictionless = frictionlessToggle.checked;
+      envBadge.textContent = state.frictionless ? 'Sürtünmesiz Ortam' : 'Sürtünmeli (Normal Su)';
+      envBadge.className = state.frictionless ? 'text-cyan-300 font-bold' : 'text-amber-300';
+      updateHUD();
+    });
+
+    showEquilibrantToggle.addEventListener('change', () => {
+      state.showEquilibrant = showEquilibrantToggle.checked;
+    });
+
+    document.getElementById('btnStart').addEventListener('click', () => {
+      state.running = true;
+      updateHUD();
+    });
+
+    document.getElementById('btnStop').addEventListener('click', () => {
+      state.running = false;
+      updateHUD();
+    });
+
+    document.getElementById('btnReset').addEventListener('click', () => {
+      state.running = false;
+      state.eastForce = 0;
+      state.westForce = 0;
+      state.shipX = 0;
+      state.velocity = 0;
+      eastSlider.value = 0;
+      westSlider.value = 0;
+      updateHUD();
+    });
+
+    // Hızlı Görev Düğmeleri (MEB Ders Kitabı s. 56)
+    window.applyPreset = function (east, west) {
+      state.eastForce = east;
+      state.westForce = west;
+      eastSlider.value = east;
+      westSlider.value = west;
+      state.shipX = 0;
+      state.velocity = 0;
+      state.running = true;
+      updateHUD();
+    };
+
+    // Kütle Seçici
+    window.setMass = function (m) {
+      state.mass = m;
+      [1, 2, 3].forEach((n) => {
+        const btn = document.getElementById('mass' + n);
+        if (n === m) {
+          btn.className = 'mass-btn py-2.5 rounded-xl font-bold text-sm border transition cursor-pointer bg-cyan-600 border-cyan-300 text-white shadow';
+        } else {
+          btn.className = 'mass-btn py-2.5 rounded-xl font-bold text-sm border transition cursor-pointer bg-slate-800 border-slate-600 text-slate-200 hover:bg-slate-700';
+        }
+      });
+      updateHUD();
+    };
+
+    // Fizik güncellemesi
+    let lastTime = performance.now();
+    function stepPhysics(dt) {
+      state.wavePhase += dt * 2.2;
+
+      if (!state.running) return;
+
+      const netApplied = state.eastForce - state.westForce; // + doğu, - batı
+      let accel = 0;
+
+      if (state.frictionless) {
+        // Sürtünmesiz ortam: F_net = m * a
+        accel = (netApplied / state.mass) * 0.9;
+        state.velocity += accel * dt;
+      } else {
+        // Hafif su sürtünmesi / direnci
+        const drag = state.velocity * 0.55;
+        accel = ((netApplied - drag) / state.mass) * 0.9;
+        state.velocity += accel * dt;
+        // Net kuvvet 0 ve hız çok küçükse tamamen durdur
+        if (netApplied === 0 && Math.abs(state.velocity) < 0.06) {
+          state.velocity = 0;
+        }
+      }
+
+      // Hız sınırı
+      state.velocity = Math.max(-6, Math.min(6, state.velocity));
+
+      // Konum güncelleme
+      state.shipX += state.velocity * dt * 0.14;
+
+      // Liman sınırlarında durma
+      if (state.shipX > 0.72) {
+        state.shipX = 0.72;
+        if (state.velocity > 0) state.velocity = 0;
+      } else if (state.shipX < -0.72) {
+        state.shipX = -0.72;
+        if (state.velocity < 0) state.velocity = 0;
+      }
+    }
+
+    // Canlı veri paneli güncelleme
+    function updateHUD() {
+      const net = state.eastForce - state.westForce;
+      const absNet = Math.abs(net);
+
+      eastLabel.textContent = `${state.eastForce} N`;
+      westLabel.textContent = `${state.westForce} N`;
+      valEast.textContent = `${state.eastForce} N`;
+      valWest.textContent = `${state.westForce} N`;
+      valNet.textContent = `${absNet} N`;
+
+      if (net > 0) {
+        valNetDir.textContent = 'Doğu Yönünde →';
+        valNet.className = 'text-xl sm:text-2xl font-extrabold text-amber-300 mt-1';
+      } else if (net < 0) {
+        valNetDir.textContent = '← Batı Yönünde';
+        valNet.className = 'text-xl sm:text-2xl font-extrabold text-sky-300 mt-1';
+      } else {
+        valNetDir.textContent = 'Dengede (0 N)';
+        valNet.className = 'text-xl sm:text-2xl font-extrabold text-emerald-300 mt-1';
+      }
+
+      const speedAbs = Math.abs(state.velocity);
+      valSpeed.textContent = `${speedAbs.toFixed(1)} m/s`;
+      speedBadge.textContent = `${speedAbs.toFixed(1)} m/s`;
+
+      // Dengelenmiş / Dengelenmemiş ve hareket durumu
+      if (absNet === 0) {
+        valBalance.textContent = 'Dengelenmiş Kuvvet';
+        valBalance.className = 'text-sm sm:text-base font-bold text-emerald-300 mt-1';
+        if (speedAbs < 0.05) {
+          valMotion.textContent = 'Duruyor';
+        } else if (state.frictionless) {
+          valMotion.textContent = 'Sabit Süratle Gidiyor';
+        } else {
+          valMotion.textContent = 'Sürtünmeyle Yavaşlıyor';
+        }
+      } else {
+        valBalance.textContent = 'Dengelenmemiş Kuvvet';
+        valBalance.className = 'text-sm sm:text-base font-bold text-rose-300 mt-1';
+        if (!state.running && speedAbs < 0.05) {
+          valMotion.textContent = 'Hazır (Başlat’a basın)';
+        } else if (speedAbs < 0.05) {
+          valMotion.textContent = 'Harekete Geçiyor';
+        } else if (Math.sign(net) === Math.sign(state.velocity)) {
+          valMotion.textContent = 'Hızlanıyor';
+        } else {
+          valMotion.textContent = 'Yavaşlıyor';
+        }
+      }
+    }
+
+    // Ok (vektör) çizim yardımcısı
+    function drawArrow(x1, y1, x2, y2, color, label, labelOffsetY = -12) {
+      const headLen = 12;
+      const angle = Math.atan2(y2 - y1, x2 - x1);
+
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
+
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+
+      // Etiket kutusu
+      if (label) {
+        const mx = (x1 + x2) / 2;
+        const my = y1 + labelOffsetY;
+        ctx.font = 'bold 12px Inter, sans-serif';
+        const textW = ctx.measureText(label).width;
+        ctx.fillStyle = 'rgba(2, 6, 23, 0.85)';
+        ctx.beginPath();
+        ctx.roundRect(mx - textW / 2 - 7, my - 10, textW + 14, 20, 6);
+        ctx.fill();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, mx, my);
+      }
+      ctx.restore();
+    }
+
+    // Römorkör tekne çizimi
+    function drawTugboat(x, y, direction, force) {
+      // direction: -1 sol (Batı), +1 sağ (Doğu)
+      ctx.save();
+      ctx.translate(x, y);
+      if (direction === -1) ctx.scale(-1, 1);
+
+      // Gövde
+      ctx.fillStyle = force > 0 ? '#e11d48' : '#475569';
+      ctx.beginPath();
+      ctx.moveTo(-26, -6);
+      ctx.lineTo(22, -6);
+      ctx.lineTo(30, 8);
+      ctx.lineTo(-22, 8);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#f8fafc';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Kabin
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(-12, -22, 22, 16);
+      ctx.fillStyle = '#0284c7';
+      ctx.fillRect(-4, -18, 10, 8);
+
+      // Baca
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillRect(-10, -32, 8, 10);
+
+      ctx.restore();
+
+      // Su şişesi kuvvet göstergesi (MEB s. 56 benzetmesi)
+      ctx.save();
+      ctx.font = 'bold 11px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = direction === -1 ? '#7dd3fc' : '#fcd34d';
+      const sideText = direction === -1 ? `Batı: ${force} N` : `Doğu: ${force} N`;
+      ctx.fillText(sideText, x, y + 30);
+      ctx.restore();
+    }
+
+    // Yük gemisi çizimi
+    function drawCargoShip(x, y, mass) {
+      ctx.save();
+      ctx.translate(x, y);
+
+      // Su altı hafif gölge
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+      ctx.beginPath();
+      ctx.ellipse(0, 22, 78, 8, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Gemi gövdesi
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.moveTo(-75, -8);
+      ctx.lineTo(75, -8);
+      ctx.lineTo(62, 20);
+      ctx.lineTo(-62, 20);
+      ctx.closePath();
+      ctx.fill();
+
+      // Kırmızı alt şerit
+      ctx.fillStyle = '#b91c1c';
+      ctx.beginPath();
+      ctx.moveTo(-68, 10);
+      ctx.lineTo(68, 10);
+      ctx.lineTo(62, 20);
+      ctx.lineTo(-62, 20);
+      ctx.closePath();
+      ctx.fill();
+
+      // Kaptan köşkü (arka orta)
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(-52, -34, 24, 26);
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(-46, -28, 14, 7);
+
+      // Konteynerler (kütle arttıkça artar: 1x -> 2, 2x -> 4, 3x -> 6)
+      const colors = ['#0284c7', '#f59e0b', '#10b981', '#8b5cf6', '#ef4444', '#06b6d4'];
+      const count = mass * 2;
+      for (let i = 0; i < count; i++) {
+        const col = i % 3;
+        const row = Math.floor(i / 3);
+        const cx = -20 + col * 28;
+        const cy = -24 - row * 17;
+        ctx.fillStyle = colors[i % colors.length];
+        ctx.fillRect(cx, cy, 24, 15);
+        ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(cx, cy, 24, 15);
+      }
+
+      // Kütle etiketi
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 12px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`Yük Gemisi (${mass}x)`, 0, 14);
+
+      ctx.restore();
+    }
+
+    // Ana çizim döngüsü
+    function render() {
+      const w = canvas.width / (window.devicePixelRatio || 1);
+      const h = canvas.height / (window.devicePixelRatio || 1);
+      const waterY = h * 0.62;
+
+      // Gökyüzü arka planı
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, waterY);
+      skyGrad.addColorStop(0, '#082032');
+      skyGrad.addColorStop(1, '#12486b');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, w, waterY);
+
+      // Liman silueti (hafif arka plan)
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
+      ctx.fillRect(0, waterY - 26, 60, 26);
+      ctx.fillRect(w - 60, waterY - 26, 60, 26);
+
+      // Merkez çizgisi (referans)
+      ctx.save();
+      ctx.setLineDash([6, 6]);
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(w / 2, 24);
+      ctx.lineTo(w / 2, h - 18);
+      ctx.stroke();
+      ctx.restore();
+
+      // Deniz / Kanal suyu
+      const seaGrad = ctx.createLinearGradient(0, waterY, 0, h);
+      seaGrad.addColorStop(0, '#0284c7');
+      seaGrad.addColorStop(0.55, '#0369a1');
+      seaGrad.addColorStop(1, '#082f49');
+      ctx.fillStyle = seaGrad;
+      ctx.fillRect(0, waterY, w, h - waterY);
+
+      // Dalga çizgisi
+      ctx.strokeStyle = 'rgba(186, 230, 253, 0.55)';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let x = 0; x <= w; x += 8) {
+        const y = waterY + Math.sin(x * 0.025 + state.wavePhase) * 4;
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Gemi ve römorkör konumları
+      const maxOffset = Math.max(80, w * 0.34);
+      const shipX = w / 2 + state.shipX * maxOffset;
+      const shipBob = Math.sin(state.wavePhase * 1.1) * 2.5;
+      const shipY = waterY - 2 + shipBob;
+
+      const westTugX = Math.max(54, shipX - 155);
+      const eastTugX = Math.min(w - 54, shipX + 155);
+
+      // İpler
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(westTugX + 20, shipY + 2);
+      ctx.lineTo(shipX - 72, shipY + 2);
+      ctx.moveTo(eastTugX - 20, shipY + 2);
+      ctx.lineTo(shipX + 72, shipY + 2);
+      ctx.stroke();
+
+      // Gemiler
+      drawTugboat(westTugX, shipY + 4, -1, state.westForce);
+      drawTugboat(eastTugX, shipY + 4, 1, state.eastForce);
+      drawCargoShip(shipX, shipY, state.mass);
+
+      // Dinamik Kuvvet Okları
+      const scale = Math.min(22, w / 42);
+      if (state.westForce > 0) {
+        drawArrow(
+          shipX - 72,
+          shipY - 12,
+          shipX - 72 - state.westForce * scale,
+          shipY - 12,
+          '#38bdf8',
+          `F(Batı) = ${state.westForce} N`,
+          -18
+        );
+      }
+      if (state.eastForce > 0) {
+        drawArrow(
+          shipX + 72,
+          shipY - 12,
+          shipX + 72 + state.eastForce * scale,
+          shipY - 12,
+          '#fbbf24',
+          `F(Doğu) = ${state.eastForce} N`,
+          -18
+        );
+      }
+
+      // Bileşke Kuvvet Oku (R)
+      const net = state.eastForce - state.westForce;
+      if (net !== 0) {
+        const netLen = Math.abs(net) * scale;
+        const dir = Math.sign(net);
+        drawArrow(
+          shipX,
+          shipY - 78,
+          shipX + dir * netLen,
+          shipY - 78,
+          '#34d399',
+          `R = ${Math.abs(net)} N (${dir > 0 ? 'Doğu' : 'Batı'})`,
+          -20
+        );
+      }
+
+      // Dengeleyici Kuvvet Oku (İsteğe bağlı)
+      if (state.showEquilibrant && net !== 0) {
+        const eqLen = Math.abs(net) * scale;
+        const eqDir = -Math.sign(net);
+        drawArrow(
+          shipX,
+          shipY - 116,
+          shipX + eqDir * eqLen,
+          shipY - 116,
+          '#e879f9',
+          `Dengeleyici = ${Math.abs(net)} N (${eqDir > 0 ? 'Doğu' : 'Batı'})`,
+          -20
+        );
+      }
+    }
+
+    function animate(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      stepPhysics(dt);
+      updateHUD();
+      render();
+      requestAnimationFrame(animate);
+    }
+
+    // Başlat
+    window.onload = function () {
+      resizeCanvas();
+      updateHUD();
+      lastTime = performance.now();
+      requestAnimationFrame(animate);
+    };
+  </script>
+</body>
+</html>
